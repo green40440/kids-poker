@@ -1,0 +1,7 @@
+{
+  "name": "kids-poker-fun",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "npx serve ."
+  }
+}
