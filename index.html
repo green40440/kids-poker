@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>No Money Kids Poker For Fun!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka for playful kid-friendly UI & Nunito for clear reading -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js for cheerful synthesized sound effects (no external URLs) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: radial-gradient(circle at top, #38bdf8 0%, #0284c7 45%, #0369a1 100%);
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-fun {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Bouncy Cartoon Buttons */
+        .btn-cartoon {
+            transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.22);
+        }
+        .btn-cartoon:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 rgba(0, 0, 0, 0.22);
+        }
+        .btn-cartoon:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+        }
+        .btn-cartoon:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: translateY(2px);
+        }
+
+        /* Poker Table Felt */
+        .poker-table {
+            background: radial-gradient(ellipse at center, #34d399 0%, #10b981 55%, #059669 100%);
+            border: 12px solid #f59e0b;
+            box-shadow:
+                inset 0 0 35px rgba(6, 78, 59, 0.45),
+                0 14px 0 #b45309,
+                0 20px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Playing Card Styling */
+        .playing-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 14px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.22), inset 0 0 0 2px #e2e8f0;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .playing-card:hover {
+            transform: translateY(-4px) scale(1.03);
+        }
+        .card-back {
+            background: repeating-linear-gradient(
+                45deg,
+                #f43f5e,
+                #f43f5e 10px,
+                #fb7185 10px,
+                #fb7185 20px
+            );
+            border: 4px solid #ffffff;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.22);
+        }
+
+        /* Floating Emoji Reaction Animation */
+        @keyframes floatUpFade {
+            0% {
+                opacity: 0;
+                transform: translateY(15px) scale(0.6);
+            }
+            20% {
+                opacity: 1;
+                transform: translateY(-5px) scale(1.15);
+            }
+            80% {
+                opacity: 1;
+                transform: translateY(-35px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-55px) scale(0.9);
+            }
+        }
+        .animate-reaction {
+            animation: floatUpFade 2.6s ease-out forwards;
+        }
+
+        /* Active Player Glow */
+        @keyframes pulseRing {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.85); }
+            50% { box-shadow: 0 0 0 10px rgba(250, 204, 21, 0); }
+        }
+        .active-turn-ring {
+            animation: pulseRing 1.6s infinite;
+        }
+
+        /* Custom Scrollbar for Cheat Sheet */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fef3c7;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f59e0b;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- Top Navigation / Fun Banner -->
+    <header class="w-full bg-white/95 backdrop-blur-md border-b-4 border-amber-400 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-md z-30">
+        <div class="flex items-center gap-2.5">
+            <span class="text-3xl sm:text-4xl drop-shadow">⭐</span>
+            <div>
+                <h1 class="font-fun text-lg sm:text-2xl font-bold text-sky-600 leading-none tracking-wide">
+                    NO MONEY KIDS POKER
+                </h1>
+                <p class="text-[11px] sm:text-xs font-extrabold text-emerald-600 uppercase tracking-wider">
+                    100% Free Fun Stars • Zero Real Money!
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Sound Toggle -->
+            <button id="btn-sound" onclick="toggleSound()" class="btn-cartoon bg-sky-100 hover:bg-sky-200 text-sky-700 font-fun font-bold px-3 py-2 rounded-2xl text-sm flex items-center gap-1.5 border-2 border-sky-300" title="Toggle Sound">
+                <span id="sound-icon">🔊</span>
+                <span class="hidden sm:inline">Sound</span>
+            </button>
+
+            <!-- Hand Rankings Cheat Sheet Trigger -->
+            <button onclick="openCheatSheet()" class="btn-cartoon bg-amber-400 hover:bg-amber-300 text-amber-950 font-fun font-bold px-3.5 py-2 rounded-2xl text-sm sm:text-base flex items-center gap-1.5 border-2 border-amber-500">
+                <span>📖</span>
+                <span>Hand Guide</span>
+            </button>
+
+            <!-- Leave Room Button (Visible in Game) -->
+            <button id="btn-leave-room" onclick="leaveRoom()" class="hidden btn-cartoon bg-rose-500 hover:bg-rose-400 text-white font-fun font-bold px-3 py-2 rounded-2xl text-sm border-2 border-rose-700">
+                Exit
+            </button>
+        </div>
+    </header>
+
+    <!-- Custom Toast / Message Banner (Replaces alert()) -->
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-11/12 max-w-md"></div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 flex flex-col items-center justify-center p-3 sm:p-6 w-full max-w-6xl mx-auto">
+
+        <!-- ==================== SCREEN 1: LOBBY ==================== -->
+        <section id="lobby-screen" class="w-full max-w-xl bg-white rounded-3xl border-4 border-amber-400 shadow-2xl p-5 sm:p-8 transition-all">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-full border-2 border-emerald-300 mb-3">
+                    <span>🎈</span> JUST FOR FUN • PLAY WITH FRIENDS ONLINE! <span>🎈</span>
+                </div>
+                <h2 class="font-fun text-3xl sm:text-4xl font-bold text-slate-800">Let's Play Cards!</h2>
+                <p class="text-slate-500 font-bold text-sm sm:text-base mt-1">
+                    Everyone starts with <span class="text-amber-500 font-extrabold">1,000 Fun Stars ⭐</span>!
+                </p>
+            </div>
+
+            <!-- Connection Status Indicator -->
+            <div id="auth-status-bar" class="mb-5 bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 flex items-center justify-center gap-2 text-sm font-bold text-sky-700">
+                <span class="animate-spin text-lg">⏳</span>
+                <span>Connecting to Clubhouse Server...</span>
+            </div>
+
+            <!-- Step 1: Nickname & Avatar -->
+            <div class="space-y-5">
+                <div>
+                    <label class="block font-fun text-base sm:text-lg font-bold text-slate-700 mb-1.5">
+                        1. Pick Your Fun Nickname
+                    </label>
+                    <input type="text" id="input-nickname" maxlength="14" placeholder="e.g., Captain Panda"
+                        class="w-full bg-slate-100 border-4 border-slate-200 focus:border-sky-400 focus:bg-white rounded-2xl px-4 py-3 font-fun text-lg font-bold text-slate-800 outline-none transition">
+                </div>
+
+                <div>
+                    <label class="block font-fun text-base sm:text-lg font-bold text-slate-700 mb-2">
+                        2. Choose Your Animal Buddy
+                    </label>
+                    <div id="avatar-grid" class="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Step 2: Create or Join Room -->
+                <div class="pt-2 border-t-2 border-dashed border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Create Room Card -->
+                    <div class="bg-amber-50 border-3 border-amber-300 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-fun text-lg font-bold text-amber-900">Start a Table</h3>
+                            <p class="text-xs font-bold text-amber-700 mt-0.5 mb-3">Get a secret Room Code to share with your friend!</p>
+                        </div>
+                        <button id="btn-create-room" onclick="createRoom()" disabled
+                            class="w-full btn-cartoon bg-emerald-500 hover:bg-emerald-400 text-white font-fun text-lg font-bold py-3 px-4 rounded-2xl border-2 border-emerald-700">
+                            ✨ Create Room
+                        </button>
+                    </div>
+
+                    <!-- Join Room Card -->
+                    <div class="bg-sky-50 border-3 border-sky-300 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-fun text-lg font-bold text-sky-900">Join a Friend</h3>
+                            <input type="text" id="input-room-code" maxlength="6" placeholder="ROOM CODE"
+                                class="w-full mt-1.5 mb-2.5 bg-white border-2 border-sky-300 focus:border-sky-500 rounded-xl px-3 py-2 font-fun text-center text-lg font-bold uppercase tracking-widest text-sky-900 outline-none">
+                        </div>
+                        <button id="btn-join-room" onclick="joinRoom()" disabled
+                            class="w-full btn-cartoon bg-sky-500 hover:bg-sky-400 text-white font-fun text-lg font-bold py-3 px-4 rounded-2xl border-2 border-sky-700">
+                            🚀 Join Room
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 2: GAME TABLE ==================== -->
+        <section id="game-screen" class="hidden w-full flex-1 flex flex-col justify-between gap-3">
+
+            <!-- Top Room Bar: Room Code Copy & Host Controls -->
+            <div class="w-full bg-white/95 rounded-2xl border-3 border-amber-300 px-4 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <span class="text-xs sm:text-sm font-extrabold text-slate-500 uppercase">Room Code:</span>
+                    <button onclick="copyRoomCode()" class="btn-cartoon bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 px-3 py-1 rounded-xl flex items-center gap-2 group" title="Click to copy Room Code">
+                        <span id="display-room-code" class="font-fun text-lg sm:text-xl font-bold tracking-widest text-amber-800">----</span>
+                        <span class="text-xs bg-amber-400 text-amber-950 font-extrabold px-2 py-0.5 rounded-lg">📋 Copy</span>
+                    </button>
+                </div>
+
+                <!-- Host Bot Toggle & Start Controls -->
+                <div id="host-controls" class="flex items-center gap-2">
+                    <button id="btn-toggle-bot" onclick="toggleBotPlayer()" class="hidden btn-cartoon bg-purple-100 hover:bg-purple-200 text-purple-800 border-2 border-purple-300 font-fun font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl">
+                        🤖 + Friendly Robot
+                    </button>
+                    <button id="btn-start-hand" onclick="startNewHand()" class="hidden btn-cartoon bg-emerald-500 hover:bg-emerald-400 text-white border-2 border-emerald-700 font-fun font-bold text-sm sm:text-base px-4 py-1.5 rounded-xl">
+                        🃏 Deal Cards!
+                    </button>
+                </div>
+            </div>
+
+            <!-- Opponents Row -->
+            <div id="opponents-container" class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 justify-center">
+                <!-- Opponent cards rendered dynamically -->
+            </div>
+
+            <!-- Center Poker Felt Table (Pot + Community Cards + Status Banner) -->
+            <div class="poker-table w-full rounded-[40px] sm:rounded-[60px] p-4 sm:p-7 flex flex-col items-center justify-center relative my-1 min-h-[230px] sm:min-h-[260px]">
+
+                <!-- Stage / Status Pill -->
+                <div id="game-status-banner" class="bg-amber-300 text-amber-950 border-2 border-amber-500 font-fun font-bold text-sm sm:text-lg px-5 py-1.5 rounded-full shadow-md mb-3 text-center">
+                    Waiting for friend to join...
+                </div>
+
+                <!-- Fun Stars Pot Display -->
+                <div class="bg-emerald-950/60 backdrop-blur-sm border-2 border-emerald-300/60 px-5 py-2 rounded-2xl flex items-center gap-2.5 mb-4 shadow-inner">
+                    <span class="text-2xl sm:text-3xl">⭐</span>
+                    <div>
+                        <div class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-emerald-200">Fun Stars Pot</div>
+                        <div id="pot-amount" class="font-fun text-2xl sm:text-3xl font-bold text-amber-300 leading-none">0</div>
+                    </div>
+                </div>
+
+                <!-- 5 Community Cards -->
+                <div id="community-cards" class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+                    <!-- 5 card slots rendered dynamically -->
+                </div>
+
+                <!-- Showdown Winner Overlay Banner -->
+                <div id="winner-banner" class="hidden mt-4 bg-white border-4 border-amber-400 rounded-2xl px-5 py-3 shadow-xl text-center max-w-md animate-bounce">
+                    <div id="winner-title" class="font-fun text-xl sm:text-2xl font-bold text-emerald-600">🎉 Winner! 🎉</div>
+                    <div id="winner-hand-desc" class="text-sm sm:text-base font-extrabold text-slate-700 mt-0.5">Full House</div>
+                </div>
+            </div>
+
+            <!-- Local Player Dashboard + Action Controls -->
+            <div class="w-full bg-white rounded-3xl border-4 border-sky-400 p-3.5 sm:p-5 shadow-xl relative">
+                <!-- Floating Emoji Reaction Display for Local Player -->
+                <div id="local-reaction-anchor" class="absolute -top-8 left-1/2 -translate-x-1/2 pointer-events-none z-20"></div>
+
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                    <!-- Player Profile & Hole Cards -->
+                    <div class="flex items-center gap-3 sm:gap-5 w-full md:w-auto justify-between md:justify-start">
+                        <div id="local-player-badge" class="flex items-center gap-3 bg-sky-50 border-3 border-sky-200 rounded-2xl p-2.5 sm:p-3">
+                            <div id="local-avatar" class="text-3xl sm:text-4xl bg-white w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shadow-sm border-2 border-sky-100">🐼</div>
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span id="local-name" class="font-fun font-bold text-base sm:text-lg text-slate-800">You</span>
+                                    <span id="local-dealer-chip" class="hidden bg-amber-400 text-amber-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-amber-600">DEALER</span>
+                                </div>
+                                <div class="flex items-center gap-1 text-amber-600 font-fun font-bold text-base sm:text-lg">
+                                    <span>⭐</span>
+                                    <span id="local-stars">1,000</span>
+                                </div>
+                                <div id="local-bet-pill" class="text-xs font-extrabold text-sky-600">Bet: 0 ⭐</div>
+                            </div>
+                        </div>
+
+                        <!-- Local Player's 2 Private Cards -->
+                        <div id="local-hole-cards" class="flex items-center gap-2">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Live Best Hand Helper Badge -->
+                    <div id="live-hand-helper" class="hidden sm:flex flex-col items-center bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-2 text-center">
+                        <span class="text-[11px] font-extrabold uppercase text-amber-700">Your Best Hand Right Now</span>
+                        <span id="live-hand-name" class="font-fun text-base font-bold text-slate-800">High Card</span>
+                    </div>
+
+                    <!-- Action Buttons (Fold, Check/Call, Raise) -->
+                    <div id="action-buttons-panel" class="w-full md:w-auto flex flex-col gap-2">
+                        <div class="grid grid-cols-3 gap-2">
+                            <button id="btn-fold" onclick="playerAction('fold')" disabled
+                                class="btn-cartoon bg-rose-500 hover:bg-rose-400 text-white font-fun font-bold text-sm sm:text-base py-3 px-3 sm:px-5 rounded-2xl border-2 border-rose-700">
+                                🏳️ Fold
+                            </button>
+
+                            <button id="btn-check-call" onclick="playerAction('call')" disabled
+                                class="btn-cartoon bg-sky-500 hover:bg-sky-400 text-white font-fun font-bold text-sm sm:text-base py-3 px-3 sm:px-5 rounded-2xl border-2 border-sky-700">
+                                👍 Check
+                            </button>
+
+                            <button id="btn-raise" onclick="playerAction('raise')" disabled
+                                class="btn-cartoon bg-amber-400 hover:bg-amber-300 text-amber-950 font-fun font-bold text-sm sm:text-base py-3 px-3 sm:px-5 rounded-2xl border-2 border-amber-600">
+                                ⭐ +50
+                            </button>
+                        </div>
+
+                        <!-- Quick Raise Amount Selector -->
+                        <div id="raise-selector-row" class="flex items-center justify-center gap-1.5 text-xs font-extrabold">
+                            <span class="text-slate-500">Raise Size:</span>
+                            <button onclick="setRaiseStep(50)" class="raise-step-btn bg-amber-200 border-2 border-amber-500 text-amber-950 px-2.5 py-1 rounded-xl" data-step="50">+50 ⭐</button>
+                            <button onclick="setRaiseStep(100)" class="raise-step-btn bg-slate-100 border-2 border-slate-300 text-slate-700 px-2.5 py-1 rounded-xl" data-step="100">+100 ⭐</button>
+                            <button onclick="setRaiseStep(200)" class="raise-step-btn bg-slate-100 border-2 border-slate-300 text-slate-700 px-2.5 py-1 rounded-xl" data-step="200">+200 ⭐</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fun Emoji Reaction Bar -->
+                <div class="mt-3 pt-2.5 border-t-2 border-slate-100 flex items-center justify-between gap-2 overflow-x-auto">
+                    <span class="text-xs font-extrabold text-slate-400 uppercase shrink-0">Cheer:</span>
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <button onclick="sendReaction('👏 Nice!')" class="btn-cartoon bg-slate-100 hover:bg-amber-100 border border-slate-300 rounded-xl px-2.5 py-1 text-xs sm:text-sm font-bold shrink-0">👏 Nice!</button>
+                        <button onclick="sendReaction('😮 Whoa!')" class="btn-cartoon bg-slate-100 hover:bg-amber-100 border border-slate-300 rounded-xl px-2.5 py-1 text-xs sm:text-sm font-bold shrink-0">😮 Whoa!</button>
+                        <button onclick="sendReaction('😄 Haha!')" class="btn-cartoon bg-slate-100 hover:bg-amber-100 border border-slate-300 rounded-xl px-2.5 py-1 text-xs sm:text-sm font-bold shrink-0">😄 Haha!</button>
+                        <button onclick="sendReaction('🤝 Good Game!')" class="btn-cartoon bg-slate-100 hover:bg-amber-100 border border-slate-300 rounded-xl px-2.5 py-1 text-xs sm:text-sm font-bold shrink-0">🤝 Good Game!</button>
+                        <button onclick="sendReaction('🍀 Lucky!')" class="btn-cartoon bg-slate-100 hover:bg-amber-100 border border-slate-300 rounded-xl px-2.5 py-1 text-xs sm:text-sm font-bold shrink-0">🍀 Lucky!</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MODAL: HAND RANKINGS CHEAT SHEET ==================== -->
+    <div id="cheat-sheet-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white border-4 border-amber-400 rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="bg-amber-300 px-5 py-4 flex items-center justify-between border-b-4 border-amber-400">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl sm:text-3xl">🏆</span>
+                    <h2 class="font-fun text-xl sm:text-2xl font-bold text-amber-950">Poker Hand Rankings (Best to Lowest)</h2>
+                </div>
+                <button onclick="closeCheatSheet()" class="btn-cartoon bg-white text-slate-800 font-fun font-bold w-10 h-10 rounded-2xl border-2 border-amber-500 text-lg">✕</button>
+            </div>
+
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-3">
+                <p class="text-sm font-bold text-slate-600 bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+                    💡 <strong>How to Play:</strong> Make the best 5-card hand using your <strong>2 secret cards</strong> plus the <strong>5 table cards</strong>! Whoever has the highest hand on this list wins the Fun Stars pot!
+                </p>
+
+                <div id="cheat-sheet-list" class="space-y-2.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t-2 border-slate-200 text-center">
+                <button onclick="closeCheatSheet()" class="btn-cartoon bg-emerald-500 hover:bg-emerald-400 text-white font-fun font-bold px-8 py-2.5 rounded-2xl border-2 border-emerald-700 text-lg">
+                    Got It! Let's Play!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FIREBASE & GAME LOGIC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ------------------------------------------------------------
+        // 1. FIREBASE INITIALIZATION & AUTHENTICATION
+        // ------------------------------------------------------------
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'kids-poker-fun-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let app = null;
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+        let currentRoomCode = null;
+        let unsubscribeRoom = null;
+        let currentRoomData = null;
+
+        // UI State
+        let selectedAvatar = '🐼';
+        let raiseStep = 50;
+        let soundEnabled = true;
+        let lastReactionTimestamps = {};
+        let botTimeout = null;
+
+        const ANIMAL_AVATARS = ['🐼', '🦊', '🦁', '🐸', '🐨', '🦄', '🐯', '🐶', '🐱', '🐵', '🐧', '🦖'];
+        const BOT_ID = 'FRIENDLY_BOT_01';
+
+        // Initialize Lobby Avatars immediately
+        function initLobbyUI() {
+            const grid = document.getElementById('avatar-grid');
+            grid.innerHTML = ANIMAL_AVATARS.map(emoji => `
+                <button type="button" onclick="selectAvatar('${emoji}')"
+                    class="avatar-btn text-3xl sm:text-4xl p-2.5 rounded-2xl border-3 transition transform hover:scale-105 ${emoji === selectedAvatar ? 'bg-amber-200 border-amber-500 scale-105 shadow-md' : 'bg-slate-100 border-slate-200'}"
+                    data-avatar="${emoji}">
+                    ${emoji}
+                </button>
+            `).join('');
+
+            populateCheatSheet();
+        }
+
+        window.selectAvatar = function(emoji) {
+            selectedAvatar = emoji;
+            playTone('pop');
+            document.querySelectorAll('.avatar-btn').forEach(btn => {
+                if (btn.dataset.avatar === emoji) {
+                    btn.className = 'avatar-btn text-3xl sm:text-4xl p-2.5 rounded-2xl border-3 transition transform bg-amber-200 border-amber-500 scale-105 shadow-md';
+                } else {
+                    btn.className = 'avatar-btn text-3xl sm:text-4xl p-2.5 rounded-2xl border-3 transition transform hover:scale-105 bg-slate-100 border-slate-200';
+                }
+            });
+        };
+
+        async function initFirebase() {
+            const statusBar = document.getElementById('auth-status-bar');
+            if (!firebaseConfig) {
+                statusBar.innerHTML = `<span class="text-rose-600">⚠️ Multiplayer configuration missing.</span>`;
+                return;
+            }
+
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // RULE 3: Authenticate FIRST before any Firestore operations
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        statusBar.className = "mb-5 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 flex items-center justify-center gap-2 text-sm font-bold text-emerald-700";
+                        statusBar.innerHTML = `<span>✅</span><span>Connected! Ready to play with friends!</span>`;
+                        document.getElementById('btn-create-room').disabled = false;
+                        document.getElementById('btn-join-room').disabled = false;
+                    }
+                });
+            } catch (err) {
+                console.error("Firebase Auth Error:", err);
+                statusBar.className = "mb-5 bg-rose-50 border-2 border-rose-300 rounded-2xl p-3 text-sm font-bold text-rose-700 text-center";
+                statusBar.innerHTML = `<span>⚠️ Connection hiccup. Please refresh the page!</span>`;
+            }
+        }
+
+        // ------------------------------------------------------------
+        // 2. SOUND EFFECTS (Tone.js Synthesized Cheerful Audio)
+        // ------------------------------------------------------------
+        window.toggleSound = function() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playTone('pop');
+        };
+
+        function playTone(type) {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                const synth = new Tone.Synth({
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.2 }
+                }).toDestination();
+                synth.volume.value = -10;
+
+                const now = Tone.now();
+                if (type === 'pop') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                } else if (type === 'card') {
+                    synth.triggerAttackRelease('E5', '32n', now);
+                } else if (type === 'chip') {
+                    synth.triggerAttackRelease('G5', '16n', now);
+                    synth.triggerAttackRelease('B5', '16n', now + 0.06);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.1);
+                    synth.triggerAttackRelease('G5', '16n', now + 0.2);
+                    synth.triggerAttackRelease('C6', '8n', now + 0.3);
+                } else if (type === 'fold') {
+                    synth.triggerAttackRelease('A4', '16n', now);
+                    synth.triggerAttackRelease('F4', '16n', now + 0.08);
+                }
+            } catch (e) {
+                // Audio context blocked until user click
+            }
+        }
+
+        // ------------------------------------------------------------
+        // 3. TOAST NOTIFICATIONS & CHEAT SHEET
+        // ------------------------------------------------------------
+        function showToast(msg, color = 'amber') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const colors = {
+                amber: 'bg-amber-300 border-amber-500 text-amber-950',
+                emerald: 'bg-emerald-500 border-emerald-700 text-white',
+                rose: 'bg-rose-500 border-rose-700 text-white',
+                sky: 'bg-sky-500 border-sky-700 text-white'
+            };
+            el.className = `${colors[color] || colors.amber} border-3 font-fun font-bold px-5 py-2.5 rounded-2xl shadow-xl text-sm sm:text-base text-center transition-all transform scale-95`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 2600);
+        }
+
+        const HAND_RANKINGS_INFO = [
+            { rank: 10, name: 'Royal Flush', desc: 'A, K, Q, J, 10 all in the exact same suit!', example: 'A♠ K♠ Q♠ J♠ 10♠', badge: 'MEGA RARE!' },
+            { rank: 9, name: 'Straight Flush', desc: 'Five cards in counting order, all the same suit.', example: '9♥ 8♥ 7♥ 6♥ 5♥', badge: 'SUPER!' },
+            { rank: 8, name: 'Four of a Kind', desc: 'Four cards that have the exact same number/rank.', example: '8♣ 8♦ 8♥ 8♠ K♦', badge: 'AWESOME!' },
+            { rank: 7, name: 'Full House', desc: 'Three of a kind PLUS a Pair together!', example: 'Q♠ Q♥ Q♦ 4♣ 4♠', badge: 'GREAT!' },
+            { rank: 6, name: 'Flush', desc: 'Any five cards that all share the same suit.', example: 'K♦ 10♦ 7♦ 4♦ 2♦', badge: 'COOL!' },
+            { rank: 5, name: 'Straight', desc: 'Five cards in counting order (any suits).', example: '7♣ 6♦ 5♠ 4♥ 3♣', badge: 'NICE!' },
+            { rank: 4, name: 'Three of a Kind', desc: 'Three cards with the exact same number/rank.', example: 'J♠ J♦ J♣ 9♥ 2♠', badge: 'GOOD!' },
+            { rank: 3, name: 'Two Pair', desc: 'Two different pairs of matching cards.', example: '10♥ 10♠ 6♦ 6♣ A♥', badge: 'HANDY!' },
+            { rank: 2, name: 'One Pair', desc: 'Two cards with the exact same number/rank.', example: '9♠ 9♦ K♣ 7♥ 3♠', badge: 'COMMON' },
+            { rank: 1, name: 'High Card', desc: 'No matches yet—your single highest card counts!', example: 'A♦ J♠ 8♣ 5♥ 2♦', badge: 'STARTER' }
+        ];
+
+        function populateCheatSheet() {
+            const list = document.getElementById('cheat-sheet-list');
+            list.innerHTML = HAND_RANKINGS_INFO.map(item => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-amber-400 text-amber-950 font-fun font-bold text-xs px-2.5 py-0.5 rounded-full">#${11 - item.rank}</span>
+                            <span class="font-fun font-bold text-base sm:text-lg text-slate-800">${item.name}</span>
+                            <span class="text-[10px] font-extrabold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-lg">${item.badge}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5">${item.desc}</p>
+                    </div>
+                    <div class="bg-white border-2 border-slate-200 rounded-xl px-3 py-1.5 font-fun font-bold text-sm sm:text-base text-slate-800 shrink-0 text-center shadow-sm">
+                        ${item.example}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.openCheatSheet = () => {
+            playTone('pop');
+            document.getElementById('cheat-sheet-modal').classList.remove('hidden');
+        };
+        window.closeCheatSheet = () => {
+            playTone('pop');
+            document.getElementById('cheat-sheet-modal').classList.add('hidden');
+        };
+
+        // ------------------------------------------------------------
+        // 4. DECK, SHUFFLE & FULL TEXAS HOLD'EM HAND EVALUATOR
+        // ------------------------------------------------------------
+        const SUITS = ['♠', '♥', '♦', '♣'];
+        const RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]; // 11=J, 12=Q, 13=K, 14=A
+
+        function createShuffledDeck() {
+            const deck = [];
+            for (const s of SUITS) {
+                for (const r of RANKS) {
+                    deck.push({ r, s });
+                }
+            }
+            // Fisher-Yates shuffle
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            return deck;
+        }
+
+        function formatRank(r) {
+            if (r === 14) return 'A';
+            if (r === 13) return 'K';
+            if (r === 12) return 'Q';
+            if (r === 11) return 'J';
+            return String(r);
+        }
+
+        // Generate all 5-card combinations from up to 7 cards
+        function get5CardCombos(cards) {
+            if (cards.length <= 5) return [cards];
+            const results = [];
+            function backtrack(start, current) {
+                if (current.length === 5) {
+                    results.push([...current]);
+                    return;
+                }
+                for (let i = start; i < cards.length; i++) {
+                    current.push(cards[i]);
+                    backtrack(i + 1, current);
+                    current.pop();
+                }
+            }
+            backtrack(0, []);
+            return results;
+        }
+
+        // Evaluate a 5-card hand into a comparable numeric score & kid-friendly name
+        function evaluate5Cards(cards) {
+            const sorted = [...cards].sort((a, b) => b.r - a.r);
+            const ranks = sorted.map(c => c.r);
+            const suits = sorted.map(c => c.s);
+
+            const isFlush = suits.every(s => s === suits[0]);
+
+            // Check Straight (including Ace-low: A-5-4-3-2)
+            let isStraight = false;
+            let straightHigh = 0;
+            const uniqueRanks = [...new Set(ranks)];
+            if (uniqueRanks.length === 5) {
+                if (uniqueRanks[0] - uniqueRanks[4] === 4) {
+                    isStraight = true;
+                    straightHigh = uniqueRanks[0];
+                } else if (uniqueRanks[0] === 14 && uniqueRanks[1] === 5 && uniqueRanks[4] === 2) {
+                    isStraight = true;
+                    straightHigh = 5;
+                }
+            }
+
+            // Count rank frequencies
+            const counts = {};
+            for (const r of ranks) counts[r] = (counts[r] || 0) + 1;
+            const groups = Object.entries(counts)
+                .map(([r, count]) => ({ r: Number(r), count }))
+                .sort((a, b) => b.count - a.count || b.r - a.r);
+
+            // Helper to pack tie-breaker ranks into a clean number
+            const packScore = (category, tieBreakers) => {
+                let score = category * 100000000;
+                const multipliers = [1000000, 10000, 100, 1, 0.01];
+                tieBreakers.forEach((val, idx) => {
+                    score += val * (multipliers[idx] || 0);
+                });
+                return score;
+            };
+
+            if (isFlush && isStraight) {
+                if (straightHigh === 14) {
+                    return { score: packScore(10, [14]), name: '👑 Royal Flush!' };
+                }
+                return { score: packScore(9, [straightHigh]), name: `🌟 Straight Flush (${formatRank(straightHigh)}-High)` };
+            }
+            if (groups[0].count === 4) {
+                return { score: packScore(8, [groups[0].r, groups[1].r]), name: `🔥 Four of a Kind (${formatRank(groups[0].r)}s)` };
+            }
+            if (groups[0].count === 3 && groups[1] && groups[1].count === 2) {
+                return { score: packScore(7, [groups[0].r, groups[1].r]), name: `🏠 Full House (${formatRank(groups[0].r)}s full of ${formatRank(groups[1].r)}s)` };
+            }
+            if (isFlush) {
+                return { score: packScore(6, ranks), name: `💎 Flush (${formatRank(ranks[0])}-High)` };
+            }
+            if (isStraight) {
+                return { score: packScore(5, [straightHigh]), name: `⚡ Straight (${formatRank(straightHigh)}-High)` };
+            }
+            if (groups[0].count === 3) {
+                return { score: packScore(4, [groups[0].r, groups[1]?.r || 0, groups[2]?.r || 0]), name: `✨ Three of a Kind (${formatRank(groups[0].r)}s)` };
+            }
+            if (groups[0].count === 2 && groups[1] && groups[1].count === 2) {
+                return { score: packScore(3, [groups[0].r, groups[1].r, groups[2]?.r || 0]), name: `✌️ Two Pair (${formatRank(groups[0].r)}s & ${formatRank(groups[1].r)}s)` };
+            }
+            if (groups[0].count === 2) {
+                return { score: packScore(2, [groups[0].r, groups[1]?.r || 0, groups[2]?.r || 0, groups[3]?.r || 0]), name: `👯 Pair of ${formatRank(groups[0].r)}s` };
+            }
+            return { score: packScore(1, ranks), name: `🃏 High Card (${formatRank(ranks[0])})` };
+        }
+
+        function evaluateBestHand(cards) {
+            if (!cards || cards.length === 0) return { score: 0, name: 'Waiting...' };
+            if (cards.length < 5) {
+                // Pre-flop 2-card preview helper
+                if (cards.length === 2 && cards[0].r === cards[1].r) {
+                    return { score: 200, name: `👯 Pocket Pair of ${formatRank(cards[0].r)}s!` };
+                }
+                const high = Math.max(...cards.map(c => c.r));
+                return { score: 100, name: `🃏 High Card (${formatRank(high)})` };
+            }
+            const combos = get5CardCombos(cards);
+            let best = { score: -1, name: '' };
+            for (const combo of combos) {
+                const res = evaluate5Cards(combo);
+                if (res.score > best.score) best = res;
+            }
+            return best;
+        }
+
+        // ------------------------------------------------------------
+        // 5. ROOM CREATION, JOINING & FIRESTORE SYNC (RULE 1, 2, 3)
+        // ------------------------------------------------------------
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 5; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function getPlayerNickname() {
+            const raw = document.getElementById('input-nickname').value.trim();
+            return raw || `Happy ${selectedAvatar}`;
+        }
+
+        function getRoomDocRef(roomCode) {
+            // RULE 1: Strict public path /artifacts/{appId}/public/data/{collectionName}/{documentId}
+            return doc(db, 'artifacts', appId, 'public', 'data', 'poker_rooms', roomCode);
+        }
+
+        window.createRoom = async function() {
+            if (!currentUser || !db) return;
+            playTone('pop');
+
+            const nickname = getPlayerNickname();
+            const roomCode = generateRoomCode();
+            const roomRef = getRoomDocRef(roomCode);
+
+            const initialRoomState = {
+                roomCode,
+                hostId: currentUser.uid,
+                stage: 'waiting', // waiting, preflop, flop, turn, river, showdown
+                pot: 0,
+                currentBet: 0,
+                turnUid: null,
+                dealerIndex: 0,
+                deck: [],
+                communityCards: [],
+                winnerSummary: null,
+                statusText: 'Share the Room Code with your friend to start!',
+                playerOrder: [currentUser.uid],
+                players: {
+                    [currentUser.uid]: {
+                        uid: currentUser.uid,
+                        name: nickname,
+                        avatar: selectedAvatar,
+                        stars: 1000,
+                        bet: 0,
+                        folded: false,
+                        acted: false,
+                        isBot: false,
+                        hand: [],
+                        reaction: null
+                    }
+                },
+                updatedAt: Date.now()
+            };
+
+            try {
+                await setDoc(roomRef, initialRoomState);
+                enterGameRoom(roomCode);
+                showToast(`Room ${roomCode} created! Share it with your friend!`, 'emerald');
+            } catch (err) {
+                console.error("Create room failed:", err);
+                showToast("Oops! Couldn't create room. Try again!", 'rose');
+            }
+        };
+
+        window.joinRoom = async function() {
+            if (!currentUser || !db) return;
+            playTone('pop');
+
+            const codeInput = document.getElementById('input-room-code').value.trim().toUpperCase();
+            if (codeInput.length < 4) {
+                showToast('Please enter a valid Room Code!', 'amber');
+                return;
+            }
+
+            const nickname = getPlayerNickname();
+            const roomRef = getRoomDocRef(codeInput);
+
+            try {
+                const snap = await getDoc(roomRef);
+                if (!snap.exists()) {
+                    showToast(`Room "${codeInput}" not found! Check the code.`, 'rose');
+                    return;
+                }
+
+                const data = snap.data();
+                const players = data.players || {};
+                const order = data.playerOrder || [];
+
+                if (!players[currentUser.uid]) {
+                    if (order.length >= 4) {
+                        showToast('That table is full (max 4 players)!', 'rose');
+                        return;
+                    }
+                    players[currentUser.uid] = {
+                        uid: currentUser.uid,
+                        name: nickname,
+                        avatar: selectedAvatar,
+                        stars: 1000,
+                        bet: 0,
+                        folded: false,
+                        acted: false,
+                        isBot: false,
+                        hand: [],
+                        reaction: null
+                    };
+                    order.push(currentUser.uid);
+
+                    await updateDoc(roomRef, {
+                        players,
+                        playerOrder: order,
+                        statusText: `${nickname} joined the table! Ready to deal!`,
+                        updatedAt: Date.now()
+                    });
+                }
+
+                enterGameRoom(codeInput);
+                showToast(`Joined Room ${codeInput}!`, 'emerald');
+            } catch (err) {
+                console.error("Join room failed:", err);
+                showToast("Couldn't join room. Try again!", 'rose');
+            }
+        };
+
+        function enterGameRoom(roomCode) {
+            currentRoomCode = roomCode;
+            document.getElementById('lobby-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('btn-leave-room').classList.remove('hidden');
+            document.getElementById('display-room-code').textContent = roomCode;
+
+            if (unsubscribeRoom) unsubscribeRoom();
+
+            const roomRef = getRoomDocRef(roomCode);
+            // Error callback included on onSnapshot as required
+            unsubscribeRoom = onSnapshot(roomRef, (docSnap) => {
+                if (!docSnap.exists()) {
+                    showToast('The host closed the room.', 'amber');
+                    leaveRoom();
+                    return;
+                }
+                const prevStage = currentRoomData?.stage;
+                currentRoomData = docSnap.data();
+
+                if (prevStage && prevStage !== currentRoomData.stage) {
+                    if (currentRoomData.stage === 'showdown') playTone('win');
+                    else playTone('card');
+                }
+
+                renderGameRoom(currentRoomData);
+                maybeTriggerBotTurn(currentRoomData);
+            }, (error) => {
+                console.error("Room sync error:", error);
+                showToast("Sync hiccup—reconnecting...", 'rose');
+            });
+        }
+
+        window.leaveRoom = async function() {
+            playTone('pop');
+            if (botTimeout) clearTimeout(botTimeout);
+            if (unsubscribeRoom) {
+                unsubscribeRoom();
+                unsubscribeRoom = null;
+            }
+            currentRoomCode = null;
+            currentRoomData = null;
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('btn-leave-room').classList.add('hidden');
+            document.getElementById('lobby-screen').classList.remove('hidden');
+        };
+
+        window.copyRoomCode = function() {
+            if (!currentRoomCode) return;
+            playTone('pop');
+            const tempInput = document.createElement('input');
+            tempInput.value = currentRoomCode;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`Copied Room Code: ${currentRoomCode}!`, 'sky');
+        };
+
+        // ------------------------------------------------------------
+        // 6. OPTIONAL FRIENDLY ROBOT BOT (FOR EXTRA FUN!)
+        // ------------------------------------------------------------
+        window.toggleBotPlayer = async function() {
+            if (!currentRoomData || currentRoomData.hostId !== currentUser.uid) return;
+            playTone('pop');
+
+            const players = { ...currentRoomData.players };
+            let order = [...currentRoomData.playerOrder];
+
+            if (players[BOT_ID]) {
+                delete players[BOT_ID];
+                order = order.filter(id => id !== BOT_ID);
+                showToast('Robo-Buddy left the table.', 'sky');
+            } else {
+                players[BOT_ID] = {
+                    uid: BOT_ID,
+                    name: 'Robo-Buddy',
+                    avatar: '🤖',
+                    stars: 1000,
+                    bet: 0,
+                    folded: false,
+                    acted: false,
+                    isBot: true,
+                    hand: [],
+                    reaction: null
+                };
+                order.push(BOT_ID);
+                showToast('🤖 Robo-Buddy joined the table!', 'emerald');
+            }
+
+            await updateDoc(getRoomDocRef(currentRoomCode), {
+                players,
+                playerOrder: order,
+                stage: 'waiting',
+                statusText: order.length >= 2 ? 'Ready to deal cards!' : 'Waiting for friend to join...',
+                updatedAt: Date.now()
+            });
+        };
+
+        // ------------------------------------------------------------
+        // 7. TEXAS HOLD'EM GAME ENGINE (DEAL, BETTING, STREETS, SHOWDOWN)
+        // ------------------------------------------------------------
+        window.startNewHand = async function() {
+            if (!currentRoomData || currentRoomData.hostId !== currentUser.uid) return;
+            const order = currentRoomData.playerOrder;
+            if (order.length < 2) {
+                showToast('Need at least 2 players (or add Robo-Buddy)!', 'amber');
+                return;
+            }
+
+            playTone('card');
+            const deck = createShuffledDeck();
+            const players = JSON.parse(JSON.stringify(currentRoomData.players));
+
+            // Refill any player who ran out of Fun Stars so kids never get stuck!
+            for (const uid of order) {
+                if (players[uid].stars < 50) {
+                    players[uid].stars = 1000;
+                }
+                players[uid].hand = [deck.pop(), deck.pop()];
+                players[uid].bet = 0;
+                players[uid].folded = false;
+                players[uid].acted = false;
+            }
+
+            const dealerIdx = ((currentRoomData.dealerIndex ?? -1) + 1) % order.length;
+            const smallBlindIdx = order.length === 2 ? dealerIdx : (dealerIdx + 1) % order.length;
+            const bigBlindIdx = (smallBlindIdx + 1) % order.length;
+
+            const sbUid = order[smallBlindIdx];
+            const bbUid = order[bigBlindIdx];
+
+            const sbAmount = Math.min(10, players[sbUid].stars);
+            const bbAmount = Math.min(20, players[bbUid].stars);
+
+            players[sbUid].stars -= sbAmount;
+            players[sbUid].bet = sbAmount;
+
+            players[bbUid].stars -= bbAmount;
+            players[bbUid].bet = bbAmount;
+
+            // First to act pre-flop is after Big Blind (in heads-up, that's the Small Blind / Dealer)
+            const firstTurnIdx = (bigBlindIdx + 1) % order.length;
+            const firstTurnUid = order[firstTurnIdx];
+
+            await updateDoc(getRoomDocRef(currentRoomCode), {
+                stage: 'preflop',
+                deck,
+                communityCards: [],
+                pot: sbAmount + bbAmount,
+                currentBet: bbAmount,
+                dealerIndex: dealerIdx,
+                turnUid: firstTurnUid,
+                winnerSummary: null,
+                players,
+                statusText: `Cards dealt! ${players[firstTurnUid].name}'s turn!`,
+                updatedAt: Date.now()
+            });
+        };
+
+        window.setRaiseStep = function(amount) {
+            raiseStep = amount;
+            playTone('pop');
+            document.querySelectorAll('.raise-step-btn').forEach(btn => {
+                if (Number(btn.dataset.step) === amount) {
+                    btn.className = 'raise-step-btn bg-amber-200 border-2 border-amber-500 text-amber-950 px-2.5 py-1 rounded-xl';
+                } else {
+                    btn.className = 'raise-step-btn bg-slate-100 border-2 border-slate-300 text-slate-700 px-2.5 py-1 rounded-xl';
+                }
+            });
+            if (currentRoomData) renderGameRoom(currentRoomData);
+        };
+
+        window.playerAction = async function(actionType, overrideUid = null) {
+            if (!currentRoomData || !currentRoomCode) return;
+            const actorUid = overrideUid || currentUser.uid;
+            if (currentRoomData.turnUid !== actorUid) return;
+
+            const room = JSON.parse(JSON.stringify(currentRoomData));
+            const player = room.players[actorUid];
+            if (!player || player.folded) return;
+
+            const toCall = Math.max(0, room.currentBet - player.bet);
+
+            if (actionType === 'fold') {
+                if (!overrideUid) playTone('fold');
+                player.folded = true;
+                player.acted = true;
+                room.statusText = `${player.name} folded!`;
+            } else if (actionType === 'call') {
+                if (!overrideUid) playTone('chip');
+                const pay = Math.min(toCall, player.stars);
+                player.stars -= pay;
+                player.bet += pay;
+                room.pot += pay;
+                player.acted = true;
+                room.statusText = pay === 0 ? `${player.name} checked!` : `${player.name} called ${pay} ⭐!`;
+            } else if (actionType === 'raise') {
+                if (!overrideUid) playTone('chip');
+                const desiredTotalBet = room.currentBet + raiseStep;
+                const needed = Math.max(toCall, desiredTotalBet - player.bet);
+                const actualPay = Math.min(needed, player.stars);
+
+                player.stars -= actualPay;
+                player.bet += actualPay;
+                room.pot += actualPay;
+
+                if (player.bet > room.currentBet) {
+                    room.currentBet = player.bet;
+                    // Everyone else still active needs a chance to respond to the raise
+                    for (const uid of room.playerOrder) {
+                        if (uid !== actorUid && !room.players[uid].folded && room.players[uid].stars > 0) {
+                            room.players[uid].acted = false;
+                        }
+                    }
+                }
+                player.acted = true;
+                room.statusText = `${player.name} raised to ${player.bet} ⭐!`;
+            }
+
+            // Check if only 1 active player remains (everyone else folded)
+            const activePlayers = room.playerOrder.filter(uid => !room.players[uid].folded);
+            if (activePlayers.length === 1) {
+                const winnerUid = activePlayers[0];
+                const winner = room.players[winnerUid];
+                winner.stars += room.pot;
+                room.stage = 'showdown';
+                room.turnUid = null;
+                room.winnerSummary = {
+                    winnerName: winner.name,
+                    winnerAvatar: winner.avatar,
+                    handName: 'Everyone else folded!',
+                    potWon: room.pot
+                };
+                room.statusText = `🎉 ${winner.name} wins ${room.pot} Fun Stars!`;
+                await updateDoc(getRoomDocRef(currentRoomCode), { ...room, updatedAt: Date.now() });
+                return;
+            }
+
+            // Check if the betting round is complete
+            const roundComplete = activePlayers.every(uid => {
+                const p = room.players[uid];
+                return p.acted && (p.bet === room.currentBet || p.stars === 0);
+            });
+
+            if (roundComplete) {
+                await advanceStreetOrShowdown(room);
+            } else {
+                // Move to next active player with stars
+                const startIdx = room.playerOrder.indexOf(actorUid);
+                let nextUid = null;
+                for (let offset = 1; offset <= room.playerOrder.length; offset++) {
+                    const candidateUid = room.playerOrder[(startIdx + offset) % room.playerOrder.length];
+                    const candidate = room.players[candidateUid];
+                    if (!candidate.folded && candidate.stars > 0) {
+                        nextUid = candidateUid;
+                        break;
+                    }
+                }
+
+                if (!nextUid) {
+                    await advanceStreetOrShowdown(room);
+                } else {
+                    room.turnUid = nextUid;
+                    room.statusText += ` Now ${room.players[nextUid].name}'s turn!`;
+                    await updateDoc(getRoomDocRef(currentRoomCode), { ...room, updatedAt: Date.now() });
+                }
+            }
+        };
+
+        async function advanceStreetOrShowdown(room) {
+            // Reset round bets & acted flags
+            for (const uid of room.playerOrder) {
+                room.players[uid].bet = 0;
+                room.players[uid].acted = false;
+            }
+            room.currentBet = 0;
+
+            const activePlayers = room.playerOrder.filter(uid => !room.players[uid].folded);
+            const playersWithStars = activePlayers.filter(uid => room.players[uid].stars > 0);
+
+            // If all-in situation (fewer than 2 players have stars left), run out remaining cards straight to showdown!
+            const autoRunout = playersWithStars.length < 2;
+
+            const dealNextStreet = () => {
+                if (room.stage === 'preflop') {
+                    room.stage = 'flop';
+                    room.communityCards.push(room.deck.pop(), room.deck.pop(), room.deck.pop());
+                } else if (room.stage === 'flop') {
+                    room.stage = 'turn';
+                    room.communityCards.push(room.deck.pop());
+                } else if (room.stage === 'turn') {
+                    room.stage = 'river';
+                    room.communityCards.push(room.deck.pop());
+                } else if (room.stage === 'river') {
+                    room.stage = 'showdown';
+                }
+            };
+
+            if (autoRunout) {
+                while (room.stage !== 'showdown') {
+                    dealNextStreet();
+                }
+            } else {
+                dealNextStreet();
+            }
+
+            if (room.stage === 'showdown') {
+                // Evaluate all active players' 7-card hands
+                let bestScore = -1;
+                let winners = [];
+                let winningHandName = '';
+
+                for (const uid of activePlayers) {
+                    const p = room.players[uid];
+                    const evalRes = evaluateBestHand([...p.hand, ...room.communityCards]);
+                    p.finalHandName = evalRes.name;
+                    if (evalRes.score > bestScore) {
+                        bestScore = evalRes.score;
+                        winners = [p];
+                        winningHandName = evalRes.name;
+                    } else if (evalRes.score === bestScore) {
+                        winners.push(p);
+                    }
+                }
+
+                const splitPot = Math.floor(room.pot / winners.length);
+                winners.forEach(w => { w.stars += splitPot; });
+
+                const winnerNames = winners.map(w => w.name).join(' & ');
+                room.turnUid = null;
+                room.winnerSummary = {
+                    winnerName: winnerNames,
+                    winnerAvatar: winners[0].avatar,
+                    handName: winningHandName,
+                    potWon: room.pot
+                };
+                room.statusText = `🏆 ${winnerNames} won ${room.pot} Fun Stars with ${winningHandName}!`;
+            } else {
+                // Find first active player after dealer for post-flop action
+                const dealerIdx = room.dealerIndex || 0;
+                let nextUid = activePlayers[0];
+                for (let offset = 1; offset <= room.playerOrder.length; offset++) {
+                    const candUid = room.playerOrder[(dealerIdx + offset) % room.playerOrder.length];
+                    if (!room.players[candUid].folded && room.players[candUid].stars > 0) {
+                        nextUid = candUid;
+                        break;
+                    }
+                }
+                room.turnUid = nextUid;
+                const stageLabel = room.stage.toUpperCase();
+                room.statusText = `${stageLabel} dealt! ${room.players[nextUid].name}'s turn!`;
+            }
+
+            await updateDoc(getRoomDocRef(currentRoomCode), { ...room, updatedAt: Date.now() });
+        }
+
+        // Friendly Robot AI Logic (Host runs bot turn smoothly)
+        function maybeTriggerBotTurn(room) {
+            if (botTimeout) clearTimeout(botTimeout);
+            if (!room || room.hostId !== currentUser?.uid) return;
+            if (room.turnUid === BOT_ID && room.stage !== 'waiting' && room.stage !== 'showdown') {
+                botTimeout = setTimeout(() => {
+                    const bot = room.players[BOT_ID];
+                    if (!bot) return;
+                    const toCall = Math.max(0, room.currentBet - bot.bet);
+                    // Friendly bot plays nice: checks if free, calls small bets, occasionally raises!
+                    if (toCall === 0) {
+                        Math.random() < 0.25 ? playerAction('raise', BOT_ID) : playerAction('call', BOT_ID);
+                    } else if (toCall <= 150 || Math.random() < 0.75) {
+                        playerAction('call', BOT_ID);
+                    } else {
+                        playerAction('fold', BOT_ID);
+                    }
+                }, 1300);
+            }
+        }
+
+        // ------------------------------------------------------------
+        // 8. EMOJI REACTIONS
+        // ------------------------------------------------------------
+        window.sendReaction = async function(text) {
+            if (!currentRoomData || !currentRoomCode || !currentUser) return;
+            playTone('pop');
+            const roomRef = getRoomDocRef(currentRoomCode);
+            await updateDoc(roomRef, {
+                [`players.${currentUser.uid}.reaction`]: {
+                    text,
+                    ts: Date.now()
+                }
+            });
+        };
+
+        function triggerFloatingReaction(anchorEl, text) {
+            if (!anchorEl) return;
+            const bubble = document.createElement('div');
+            bubble.className = 'animate-reaction bg-white border-3 border-amber-400 text-slate-800 font-fun font-bold text-sm sm:text-base px-3.5 py-1.5 rounded-full shadow-lg whitespace-nowrap';
+            bubble.textContent = text;
+            anchorEl.appendChild(bubble);
+            setTimeout(() => bubble.remove(), 2650);
+        }
+
+        // ------------------------------------------------------------
+        // 9. RENDERING UI COMPONENTS
+        // ------------------------------------------------------------
+        function renderCardHTML(card, faceDown = false, size = 'normal') {
+            const dims = size === 'small'
+                ? 'w-12 h-16 sm:w-14 sm:h-20 text-sm sm:text-base'
+                : 'w-16 h-24 sm:w-20 sm:h-28 text-lg sm:text-2xl';
+
+            if (faceDown || !card) {
+                return `
+                    <div class="card-back ${dims} rounded-xl flex items-center justify-center shrink-0">
+                        <span class="text-white/90 text-xl sm:text-2xl drop-shadow">⭐</span>
+                    </div>
+                `;
+            }
+
+            const isRed = card.s === '♥' || card.s === '♦';
+            const colorClass = isRed ? 'text-rose-600' : 'text-slate-800';
+            const rankStr = formatRank(card.r);
+
+            return `
+                <div class="playing-card ${dims} p-1.5 sm:p-2 flex flex-col justify-between shrink-0 select-none">
+                    <div class="font-fun font-bold leading-none ${colorClass} flex items-center justify-between">
+                        <span>${rankStr}</span>
+                        <span class="text-xs sm:text-sm">${card.s}</span>
+                    </div>
+                    <div class="text-center text-2xl sm:text-3xl leading-none ${colorClass}">
+                        ${card.s}
+                    </div>
+                    <div class="font-fun font-bold leading-none ${colorClass} flex items-center justify-between rotate-180">
+                        <span>${rankStr}</span>
+                        <span class="text-xs sm:text-sm">${card.s}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGameRoom(room) {
+            const myUid = currentUser.uid;
+            const isHost = room.hostId === myUid;
+            const order = room.playerOrder || [];
+            const players = room.players || {};
+            const me = players[myUid];
+
+            // 1. Host Controls (Start / Next Hand / Bot Toggle)
+            const btnStart = document.getElementById('btn-start-hand');
+            const btnBot = document.getElementById('btn-toggle-bot');
+
+            if (isHost && (room.stage === 'waiting' || room.stage === 'showdown')) {
+                btnStart.classList.remove('hidden');
+                btnStart.textContent = room.stage === 'waiting' ? '🃏 Deal Cards!' : '🔄 Next Round!';
+                btnBot.classList.remove('hidden');
+                btnBot.textContent = players[BOT_ID] ? '🤖 Remove Robot' : '🤖 + Friendly Robot';
+            } else {
+                btnStart.classList.add('hidden');
+                btnBot.classList.add('hidden');
+            }
+
+            // 2. Status Banner & Pot
+            document.getElementById('game-status-banner').textContent = room.statusText || '';
+            document.getElementById('pot-amount').textContent = (room.pot || 0).toLocaleString();
+
+            // 3. Community Cards (Always render 5 slots for clean layout)
+            const commContainer = document.getElementById('community-cards');
+            const commCards = room.communityCards || [];
+            let commHTML = '';
+            for (let i = 0; i < 5; i++) {
+                if (commCards[i]) {
+                    commHTML += renderCardHTML(commCards[i], false, 'normal');
+                } else {
+                    commHTML += `
+                        <div class="w-16 h-24 sm:w-20 sm:h-28 rounded-xl border-3 border-dashed border-emerald-200/50 bg-emerald-900/25 flex items-center justify-center">
+                            <span class="text-emerald-200/40 font-fun font-bold text-lg">?</span>
+                        </div>
+                    `;
+                }
+            }
+            commContainer.innerHTML = commHTML;
+
+            // 4. Winner Banner
+            const winnerBanner = document.getElementById('winner-banner');
+            if (room.stage === 'showdown' && room.winnerSummary) {
+                winnerBanner.classList.remove('hidden');
+                document.getElementById('winner-title').textContent =
+                    `🎉 ${room.winnerSummary.winnerAvatar} ${room.winnerSummary.winnerName} Wins ${room.winnerSummary.potWon} ⭐!`;
+                document.getElementById('winner-hand-desc').textContent = room.winnerSummary.handName;
+            } else {
+                winnerBanner.classList.add('hidden');
+            }
+
+            // 5. Render Opponents
+            const opponentsContainer = document.getElementById('opponents-container');
+            const opponentUids = order.filter(uid => uid !== myUid);
+
+            if (opponentUids.length === 0) {
+                opponentsContainer.innerHTML = `
+                    <div class="col-span-full bg-white/85 border-3 border-dashed border-amber-300 rounded-2xl p-3 text-center">
+                        <p class="font-fun font-bold text-amber-900 text-sm sm:text-base">
+                            👋 Waiting for a friend! Share Code <span class="bg-amber-200 px-2 py-0.5 rounded-lg">${room.roomCode}</span> or add <strong>🤖 Friendly Robot</strong>!
+                        </p>
+                    </div>
+                `;
+            } else {
+                opponentsContainer.innerHTML = opponentUids.map(uid => {
+                    const opp = players[uid];
+                    const oppIdx = order.indexOf(uid);
+                    const isDealer = oppIdx === room.dealerIndex;
+                    const isTurn = room.turnUid === uid;
+                    const revealCards = room.stage === 'showdown' && !opp.folded;
+
+                    let cardsHTML = '';
+                    if (opp.hand && opp.hand.length === 2) {
+                        cardsHTML = opp.hand.map(c => renderCardHTML(c, !revealCards, 'small')).join('');
+                    }
+
+                    return `
+                        <div id="opp-box-${uid}" class="relative bg-white/95 rounded-2xl border-3 ${isTurn ? 'border-amber-400 active-turn-ring' : 'border-slate-200'} p-3 flex items-center justify-between gap-3 shadow-md ${opp.folded ? 'opacity-60' : ''}">
+                            <div id="reaction-anchor-${uid}" class="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none z-20"></div>
+                            <div class="flex items-center gap-2.5">
+                                <div class="text-3xl bg-sky-50 w-12 h-12 rounded-2xl flex items-center justify-center border-2 border-sky-200">${opp.avatar}</div>
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-fun font-bold text-slate-800 text-sm sm:text-base">${opp.name}</span>
+                                        ${isDealer ? '<span class="bg-amber-400 text-amber-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">D</span>' : ''}
+                                        ${opp.folded ? '<span class="bg-rose-100 text-rose-700 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">FOLDED</span>' : ''}
+                                    </div>
+                                    <div class="font-fun font-bold text-amber-600 text-sm">⭐ ${opp.stars.toLocaleString()}</div>
+                                    <div class="text-xs font-extrabold text-slate-500">Bet: ${opp.bet} ⭐</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                ${cardsHTML}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Check & trigger floating emoji reactions for opponents
+            for (const uid of opponentUids) {
+                const r = players[uid]?.reaction;
+                if (r && r.ts && lastReactionTimestamps[uid] !== r.ts) {
+                    lastReactionTimestamps[uid] = r.ts;
+                    triggerFloatingReaction(document.getElementById(`reaction-anchor-${uid}`), r.text);
+                }
+            }
+
+            // 6. Render Local Player Info & Cards
+            if (me) {
+                document.getElementById('local-avatar').textContent = me.avatar;
+                document.getElementById('local-name').textContent = me.name;
+                document.getElementById('local-stars').textContent = me.stars.toLocaleString();
+                document.getElementById('local-bet-pill').textContent = `Bet: ${me.bet} ⭐`;
+
+                const myIdx = order.indexOf(myUid);
+                const dealerChip = document.getElementById('local-dealer-chip');
+                if (myIdx === room.dealerIndex) dealerChip.classList.remove('hidden');
+                else dealerChip.classList.add('hidden');
+
+                const localBadge = document.getElementById('local-player-badge');
+                const isMyTurn = room.turnUid === myUid && room.stage !== 'waiting' && room.stage !== 'showdown';
+                localBadge.className = `flex items-center gap-3 bg-sky-50 border-3 ${isMyTurn ? 'border-amber-400 active-turn-ring' : 'border-sky-200'} rounded-2xl p-2.5 sm:p-3`;
+
+                const holeContainer = document.getElementById('local-hole-cards');
+                if (me.hand && me.hand.length === 2) {
+                    holeContainer.innerHTML = me.hand.map(c => renderCardHTML(c, false, 'normal')).join('');
+                    const bestNow = evaluateBestHand([...me.hand, ...commCards]);
+                    document.getElementById('live-hand-name').textContent = bestNow.name;
+                } else {
+                    holeContainer.innerHTML = renderCardHTML(null, true, 'normal') + renderCardHTML(null, true, 'normal');
+                    document.getElementById('live-hand-name').textContent = 'Ready to Deal!';
+                }
+
+                // Local reaction check
+                if (me.reaction && me.reaction.ts && lastReactionTimestamps[myUid] !== me.reaction.ts) {
+                    lastReactionTimestamps[myUid] = me.reaction.ts;
+                    triggerFloatingReaction(document.getElementById('local-reaction-anchor'), me.reaction.text);
+                }
+
+                // 7. Action Buttons State
+                const btnFold = document.getElementById('btn-fold');
+                const btnCall = document.getElementById('btn-check-call');
+                const btnRaise = document.getElementById('btn-raise');
+
+                const toCall = Math.max(0, (room.currentBet || 0) - me.bet);
+                btnCall.textContent = toCall === 0 ? '👍 Check' : `✅ Call ${Math.min(toCall, me.stars)} ⭐`;
+                btnRaise.textContent = `⭐ +${raiseStep}`;
+
+                btnFold.disabled = !isMyTurn;
+                btnCall.disabled = !isMyTurn;
+                btnRaise.disabled = !isMyTurn || me.stars <= toCall;
+            }
+        }
+
+        // Boot App
+        initLobbyUI();
+        initFirebase();
+    </script>
+</body>
+</html>
